@@ -1,6 +1,7 @@
 // Ultimate Tris — Programmazione Orientata agli Oggetti e Laboratori, Udine, a.a. 2026-27
 package tris;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -14,19 +15,59 @@ import java.util.List;
  */
 public class Cronaca implements Spettatore {
     // scrivete qui i campi che vi servono
+    private UltimateTris partita;
+    private List<String> storico = new ArrayList<>();
 
     /** Una cronaca ancora vuota della partita. Per scriverla va aggiunta come spettatore della stessa partita. */
     public Cronaca(UltimateTris partita) {
-        // scrivete qui
+        this.partita = partita;
     }
 
     @Override
     public void mossaFatta(Mossa mossa, Segno segno) {
-        // scrivete qui
+        StringBuilder pMossa = new StringBuilder();
+        pMossa.append(segno.toString());
+        pMossa.append(" ");
+        pMossa.append(mossa.rigaGrande());
+        pMossa.append(" ");
+        pMossa.append(mossa.colonnaGrande());
+        pMossa.append(" ");
+        pMossa.append(mossa.riga());
+        pMossa.append(" ");
+        pMossa.append(mossa.colonna());
+
+        this.storico.add(pMossa.toString());
+
+        Segno vincitorePiccolo = this.partita.getVincitore(mossa.rigaGrande(), mossa.colonnaGrande());
+
+        if (vincitorePiccolo != null) {
+            StringBuilder pVittoriaPiccolo = new StringBuilder();
+            pVittoriaPiccolo.append(vincitorePiccolo.toString());
+            pVittoriaPiccolo.append(" vince il tris piccolo ");
+            pVittoriaPiccolo.append(mossa.rigaGrande());
+            pVittoriaPiccolo.append(" ");
+            pVittoriaPiccolo.append(mossa.colonnaGrande());
+
+            this.storico.add(pVittoriaPiccolo.toString());
+        }
+
+        Segno vincitore = this.partita.getVincitore();
+
+        if (vincitore != null) {
+            StringBuilder pVittoria = new StringBuilder();
+            pVittoria.append(vincitore.toString());
+            pVittoria.append(" vince la partita");
+
+            this.storico.add(pVittoria.toString());
+        }
+
+        if (this.partita.isFinita() && vincitore == null) {
+            this.storico.add("Pari");
+        }
     }
 
     /** Le righe scritte fin qui, in una lista nuova: cambiarla non cambia la cronaca. */
     public List<String> getRighe() {
-        return null; // scrivete qui
+        return List.copyOf(this.storico);
     }
 }

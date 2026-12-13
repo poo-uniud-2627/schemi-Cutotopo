@@ -2,6 +2,8 @@
 // Consegna 7: la soluzione del docente. Consegna 8: da scrivere gli spettatori (aggiungiSpettatore e l'avviso in gioca).
 package tris;
 
+import java.util.ArrayList;
+
 import griglia.Griglia;
 
 /**
@@ -27,10 +29,12 @@ public class UltimateTris {
     private Segno turno = Segno.X;
     private int rigaMandato = -1;      // il tris piccolo dove si è mandati; -1: dove si vuole
     private int colonnaMandato = -1;
+    private ArrayList<Spettatore> spettatori;
     // scrivete qui il campo per gli spettatori
 
     /** Una partita nuova: tutte le caselle vuote, tocca a X, si gioca dove si vuole, nessuno spettatore. */
     public UltimateTris() {
+        this.spettatori = new ArrayList<>();
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
                 grande.metti(r, c, new Griglia<>(3, 3));
@@ -43,7 +47,11 @@ public class UltimateTris {
      * Aggiunto due volte, è avvisato due volte. Se spettatore è null lancia IllegalArgumentException.
      */
     public void aggiungiSpettatore(Spettatore spettatore) {
-        // scrivete qui
+        if (spettatore == null) {
+            throw new IllegalArgumentException("spettatore non può essere null");
+        }
+
+        this.spettatori.add(spettatore);
     }
 
     /** Chi deve giocare adesso: X o O. */
@@ -109,10 +117,14 @@ public class UltimateTris {
             throw new IllegalArgumentException("mossa non valida");
         }
         grande.get(rigaGrande, colonnaGrande).metti(riga, colonna, turno);
+        Segno turnoCorrente = turno;
         rigaMandato = riga;
         colonnaMandato = colonna;
         turno = turno.altro();
-        // scrivete qui l'avviso agli spettatori
+
+        for (Spettatore s : spettatori) {
+            s.mossaFatta(new Mossa(rigaGrande, colonnaGrande, riga, colonna), turnoCorrente);
+        }
     }
 
     /** Vero se nel tris piccolo si può ancora giocare: non vinto e non pieno. */
